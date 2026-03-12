@@ -1,0 +1,19 @@
+packages:
+  "framer-motion": "For page transitions, smooth layout animations, and premium micro-interactions"
+  "recharts": "For rendering financial charts (pie, bar, radial) in the dashboard"
+  "zustand": "For client-side state management of the user's financial profile across tabs"
+  "clsx": "Utility for constructing className strings conditionally"
+  "tailwind-merge": "Utility to merge tailwind classes safely"
+  "lucide-react": "For beautiful consistent icons"
+
+images:
+  - path: "artifacts/ai-financial-advisor/public/images/hero-abstract.png"
+    description: "Abstract 3D geometric shapes in deep navy blue, indigo, and gold, representing wealth and growth, professional corporate style, dark background, highly polished, cinematic lighting"
+    aspect_ratio: "16:9"
+  - path: "artifacts/ai-financial-advisor/public/images/empty-chat.png"
+    description: "Minimalist abstract illustration of a glowing ai core or brain, deep blue and teal colors, soft ambient light, trustworthy and intelligent"
+    aspect_ratio: "1:1"
+
+notes:
+  - "Using Zustand to hold the FinancialProfile in memory since there is no persistent backend user profile required for this unauthenticated app."
+  - "Using custom fetch with ReadableStream for SSE chat endpoints as Orval generated hooks don't support streaming."

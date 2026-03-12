@@ -1,0 +1,463 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.1.0
+  description: AI Financial Advisor API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: financial
+    description: Financial analysis and advice
+  - name: gemini
+    description: Gemini AI operations
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /financial/analyze:
+    post:
+      operationId: analyzeFinancials
+      tags: [financial]
+      summary: Analyze financial profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FinancialProfile"
+      responses:
+        "200":
+          description: Financial analysis result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FinancialAnalysis"
+
+  /financial/advice:
+    post:
+      operationId: getFinancialAdvice
+      tags: [financial]
+      summary: Get AI-generated financial advice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FinancialProfile"
+      responses:
+        "200":
+          description: AI financial advice
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FinancialAdvice"
+
+  /financial/goal-plan:
+    post:
+      operationId: getGoalPlan
+      tags: [financial]
+      summary: Get goal-based investment plan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GoalPlanRequest"
+      responses:
+        "200":
+          description: Goal-based financial plan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GoalPlan"
+
+  /gemini/conversations:
+    get:
+      operationId: listGeminiConversations
+      tags: [gemini]
+      summary: List all conversations
+      responses:
+        "200":
+          description: List of conversations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Conversation"
+    post:
+      operationId: createGeminiConversation
+      tags: [gemini]
+      summary: Create a new conversation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateConversationBody"
+      responses:
+        "201":
+          description: Created conversation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Conversation"
+
+  /gemini/conversations/{conversationId}/messages:
+    get:
+      operationId: listGeminiMessages
+      tags: [gemini]
+      summary: List messages in a conversation
+      parameters:
+        - name: conversationId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Message"
+    post:
+      operationId: sendGeminiMessage
+      tags: [gemini]
+      summary: Send a message and stream response
+      parameters:
+        - name: conversationId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendGeminiMessageBody"
+      responses:
+        "200":
+          description: Streaming response
+          content:
+            text/event-stream:
+              schema:
+                type: string
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    UserProfile:
+      type: object
+      properties:
+        name:
+          type: string
+        age:
+          type: number
+        profileType:
+          type: string
+          enum: [student, professional, retiree]
+      required:
+        - name
+        - age
+        - profileType
+
+    FinancialProfile:
+      type: object
+      properties:
+        user:
+          $ref: "#/components/schemas/UserProfile"
+        monthlyIncome:
+          type: number
+        monthlyExpenses:
+          type: number
+        savings:
+          type: number
+        totalDebt:
+          type: number
+        goals:
+          type: array
+          items:
+            $ref: "#/components/schemas/FinancialGoal"
+        expenseBreakdown:
+          $ref: "#/components/schemas/ExpenseBreakdown"
+      required:
+        - user
+        - monthlyIncome
+        - monthlyExpenses
+        - savings
+        - totalDebt
+        - goals
+
+    ExpenseBreakdown:
+      type: object
+      properties:
+        housing:
+          type: number
+        food:
+          type: number
+        transport:
+          type: number
+        utilities:
+          type: number
+        entertainment:
+          type: number
+        healthcare:
+          type: number
+        education:
+          type: number
+        other:
+          type: number
+
+    FinancialGoal:
+      type: object
+      properties:
+        name:
+          type: string
+        targetAmount:
+          type: number
+        timelineMonths:
+          type: number
+        priority:
+          type: string
+          enum: [high, medium, low]
+      required:
+        - name
+        - targetAmount
+        - timelineMonths
+        - priority
+
+    FinancialAnalysis:
+      type: object
+      properties:
+        budgetRatio:
+          type: number
+        savingsRate:
+          type: number
+        debtToIncomeRatio:
+          type: number
+        monthlySurplus:
+          type: number
+        emergencyFundMonths:
+          type: number
+        financialHealthScore:
+          type: number
+        budgetStatus:
+          type: string
+        savingsStatus:
+          type: string
+        debtStatus:
+          type: string
+        recommendations:
+          type: array
+          items:
+            type: string
+      required:
+        - budgetRatio
+        - savingsRate
+        - debtToIncomeRatio
+        - monthlySurplus
+        - emergencyFundMonths
+        - financialHealthScore
+        - budgetStatus
+        - savingsStatus
+        - debtStatus
+        - recommendations
+
+    FinancialAdvice:
+      type: object
+      properties:
+        summary:
+          type: string
+        budgetingAdvice:
+          type: string
+        savingsAdvice:
+          type: string
+        debtAdvice:
+          type: string
+        investmentAdvice:
+          type: string
+        goalsAdvice:
+          type: string
+        actionItems:
+          type: array
+          items:
+            type: string
+        riskProfile:
+          type: string
+      required:
+        - summary
+        - budgetingAdvice
+        - savingsAdvice
+        - debtAdvice
+        - investmentAdvice
+        - goalsAdvice
+        - actionItems
+        - riskProfile
+
+    GoalPlanRequest:
+      type: object
+      properties:
+        user:
+          $ref: "#/components/schemas/UserProfile"
+        monthlyIncome:
+          type: number
+        monthlySavingsCapacity:
+          type: number
+        goal:
+          $ref: "#/components/schemas/FinancialGoal"
+        riskTolerance:
+          type: string
+          enum: [conservative, moderate, aggressive]
+      required:
+        - user
+        - monthlyIncome
+        - monthlySavingsCapacity
+        - goal
+        - riskTolerance
+
+    GoalPlan:
+      type: object
+      properties:
+        requiredMonthlySaving:
+          type: number
+        feasible:
+          type: boolean
+        adjustedTimelineMonths:
+          type: number
+        investmentStrategy:
+          type: string
+        investmentOptions:
+          type: array
+          items:
+            $ref: "#/components/schemas/InvestmentOption"
+        milestones:
+          type: array
+          items:
+            $ref: "#/components/schemas/Milestone"
+        aiInsights:
+          type: string
+      required:
+        - requiredMonthlySaving
+        - feasible
+        - adjustedTimelineMonths
+        - investmentStrategy
+        - investmentOptions
+        - milestones
+        - aiInsights
+
+    InvestmentOption:
+      type: object
+      properties:
+        name:
+          type: string
+        allocation:
+          type: number
+        expectedReturn:
+          type: string
+        riskLevel:
+          type: string
+        description:
+          type: string
+      required:
+        - name
+        - allocation
+        - expectedReturn
+        - riskLevel
+        - description
+
+    Milestone:
+      type: object
+      properties:
+        month:
+          type: number
+        targetAmount:
+          type: number
+        description:
+          type: string
+      required:
+        - month
+        - targetAmount
+        - description
+
+    Conversation:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - createdAt
+        - updatedAt
+
+    CreateConversationBody:
+      type: object
+      properties:
+        title:
+          type: string
+      required:
+        - title
+
+    Message:
+      type: object
+      properties:
+        id:
+          type: integer
+        conversationId:
+          type: integer
+        role:
+          type: string
+          enum: [user, assistant]
+        content:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - conversationId
+        - role
+        - content
+        - createdAt
+
+    SendGeminiMessageBody:
+      type: object
+      properties:
+        content:
+          type: string
+        financialContext:
+          type: string
+      required:
+        - content
